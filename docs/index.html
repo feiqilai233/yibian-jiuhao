@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一遍就好 · 本地填表工作台</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; color: #24292f; background: #f6f8fa; line-height: 1.7; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+  header { background: linear-gradient(135deg, #1f6feb 0%, #8250df 100%); color: #fff; padding: 64px 0 56px; }
+  header h1 { font-size: 40px; letter-spacing: 2px; }
+  header .sub { font-size: 18px; opacity: .92; margin-top: 12px; }
+  header .tag { display: inline-block; border: 1px solid rgba(255,255,255,.5); border-radius: 20px; padding: 2px 14px; font-size: 13px; margin-bottom: 18px; }
+  .btns { margin-top: 28px; }
+  .btn { display: inline-block; padding: 12px 26px; border-radius: 8px; text-decoration: none; font-size: 16px; margin: 6px 12px 0 0; }
+  .btn-main { background: #fff; color: #1f6feb; font-weight: bold; }
+  .btn-ghost { border: 1px solid rgba(255,255,255,.7); color: #fff; }
+  section { padding: 40px 0 8px; }
+  h2 { font-size: 24px; margin-bottom: 20px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+  .card { background: #fff; border: 1px solid #d0d7de; border-radius: 10px; padding: 22px; }
+  .card h3 { font-size: 18px; color: #1f6feb; margin-bottom: 10px; }
+  .card p { font-size: 14px; color: #57606a; }
+  .steps { background: #fff; border: 1px solid #d0d7de; border-radius: 10px; padding: 24px 28px; }
+  .steps ol { padding-left: 22px; }
+  .steps li { margin-bottom: 12px; font-size: 15px; }
+  code { background: #eff1f3; border-radius: 4px; padding: 2px 6px; font-family: Consolas, monospace; font-size: 14px; }
+  pre { background: #24292f; color: #e6edf3; border-radius: 8px; padding: 14px 18px; overflow-x: auto; font-size: 14px; margin-top: 8px; }
+  .note { background: #fff8c5; border: 1px solid #d4a72c66; border-radius: 10px; padding: 18px 22px; font-size: 14px; margin-top: 28px; }
+  footer { text-align: center; color: #57606a; font-size: 13px; padding: 40px 0 30px; }
+  a { color: #1f6feb; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <span class="tag">本地 Python 应用 · 数据不上传</span>
+    <h1>一遍就好</h1>
+    <p class="sub">通用填表 / 组队报名 / 生成文书——重复填表的事，做一遍就好。</p>
+    <div class="btns">
+      <a class="btn btn-main" href="https://github.com/feiqilai233/yibian-jiuhao/archive/refs/heads/main.zip">下载源码 ZIP</a>
+      <a class="btn btn-ghost" href="https://github.com/feiqilai233/yibian-jiuhao">查看 GitHub 仓库</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <section>
+    <h2>三个功能</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>通用填表</h3>
+        <p>左边放空白模板（Word / Excel），右边放资料（文字、表格、图片）。系统自动识别空格位置并逐项匹配，你核对后下载同格式副本，原件不动。</p>
+      </div>
+      <div class="card">
+        <h3>组队报名</h3>
+        <p>固定队友只录一次：姓名、学号、班级、手机、邮箱存进本机成员库。下次报名勾选队员、指定队长，拖入空表即可回填，还能直接用本次名单开证明。</p>
+      </div>
+      <div class="card">
+        <h3>生成文书</h3>
+        <p>内置综测证明、队伍排名、个人排名、自定义表格、发票报销单等模板。粘贴文本、上传 Excel 或图片（本机 OCR 识别）即可生成标准 Word。</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>怎么用（4 步）</h2>
+    <div class="steps">
+      <ol>
+        <li>点上方「下载源码 ZIP」，解压到任意文件夹。</li>
+        <li>安装 Python 3，然后安装依赖：
+          <pre>pip install python-docx lxml Pillow openpyxl</pre>
+        </li>
+        <li>双击文件夹里的 <code>启动.bat</code>（或在目录下运行 <code>python server.py</code>）。</li>
+        <li>浏览器自动打开 <code>http://127.0.0.1:8766/</code>，开始使用；停止服务在运行窗口按 <code>Ctrl+C</code>。</li>
+      </ol>
+    </div>
+    <div class="note">
+      图片文字识别（OCR）使用本机 Tesseract，需要单独安装并包含简体中文语言包；不装也能用其它全部功能。<br>
+      详细教程见仓库里的 <code>使用说明.md</code>。
+    </div>
+  </section>
+
+  <section>
+    <h2>隐私说明</h2>
+    <div class="card">
+      <p>所有文件都在你自己的电脑上处理，成员库保存在浏览器 localStorage，不上传任何服务器。清理浏览器数据会删除成员库，请注意备份。</p>
+    </div>
+    <div class="note">
+      本页面只是项目介绍页。这是一套本地 Python 程序，<strong>不提供在线填表</strong>——GitHub Pages 无法运行 Python，请下载后按上面步骤在本机使用。
+    </div>
+  </section>
+</div>
+
+<footer>
+  <p>feiqilai233 / yibian-jiuhao · 2026</p>
+</footer>
+</body>
+</html>
