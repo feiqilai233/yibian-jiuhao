@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生成文书 · 一遍就好</title>
+<style>
+  :root{
+    --primary:#2563eb; --primary-d:#1d4ed8; --bg:#f1f5f9; --card:#fff;
+    --text:#0f172a; --muted:#64748b; --border:#e2e8f0; --ok:#16a34a; --warn:#f59e0b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+  header{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;padding:22px 0;text-align:center;box-shadow:0 2px 12px rgba(0,0,0,.12)}
+  header h1{font-size:24px;letter-spacing:1px}
+  header p{opacity:.85;font-size:13px;margin-top:4px}
+  .wrap{max-width:1180px;margin:24px auto;padding:0 16px}
+  .grid{display:grid;grid-template-columns:360px 1fr;gap:20px}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border-radius:14px;padding:20px;box-shadow:0 1px 6px rgba(15,23,42,.06);border:1px solid var(--border)}
+  .card h2{font-size:16px;margin-bottom:14px;padding-left:10px;border-left:4px solid var(--primary)}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:600}
+  input[type=text],textarea,select{width:100%;border:1px solid var(--border);border-radius:8px;padding:9px 11px;font-size:13px;font-family:inherit;color:var(--text);background:#fff;transition:.15s}
+  input[type=text]:focus,textarea:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+  textarea{resize:vertical;min-height:90px;line-height:1.7}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .tab{padding:8px 14px;border:1px solid var(--border);border-radius:999px;background:#fff;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--muted);transition:.15s}
+  .tab.active{background:var(--primary);color:#fff;border-color:var(--primary);box-shadow:0 3px 10px rgba(37,99,235,.3)}
+  .tab.auto{background:#dbeafe;color:var(--primary-d);border-color:#bfdbfe}
+  .hint{font-size:12px;color:var(--muted);background:#f8fafc;border-left:3px solid var(--primary);padding:8px 12px;border-radius:0 8px 8px 0;margin-bottom:12px}
+  .drop{border:2px dashed var(--border);border-radius:10px;padding:14px;text-align:center;color:var(--muted);font-size:12.5px;cursor:pointer;transition:.15s;margin-bottom:12px}
+  .drop:hover,.drop.over{border-color:var(--primary);background:#f0f6ff;color:var(--primary-d)}
+  .row{display:flex;gap:12px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+  .chk{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;user-select:none}
+  .chk input{width:16px;height:16px;accent-color:var(--primary)}
+  .btn{border:none;border-radius:9px;padding:11px 22px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:.15s}
+  .btn-primary{background:var(--primary);color:#fff}
+  .btn-primary:hover{background:var(--primary-d);transform:translateY(-1px)}
+  .btn-lg{width:100%;padding:14px;font-size:15px;margin-top:8px}
+  .btn-ghost{background:#f1f5f9;color:var(--muted)}
+  .btn-ghost:hover{background:#e2e8f0}
+  .preview-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .badge{font-size:12px;background:#dbeafe;color:var(--primary-d);padding:3px 10px;border-radius:999px;font-weight:600}
+  .badge.ok{background:#dcfce7;color:#166534}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{border:1px solid var(--border);padding:7px 10px;text-align:left}
+  th{background:#f8fafc;font-weight:600;color:var(--muted);position:sticky;top:0}
+  tr:nth-child(even) td{background:#fafcff}
+  .tblwrap{max-height:430px;overflow:auto;border-radius:8px;border:1px solid var(--border)}
+  .empty{text-align:center;color:var(--muted);padding:44px 12px;font-size:13px}
+  .msg{margin-top:12px;padding:10px 14px;border-radius:8px;font-size:13px;display:none}
+  .msg.ok{display:block;background:#dcfce7;color:#166534}
+  .msg.err{display:block;background:#fee2e2;color:#991b1b}
+  details{margin-top:16px;font-size:13px;color:var(--muted)}
+  details summary{cursor:pointer;font-weight:600;color:var(--text)}
+  details ol{margin:10px 0 0 20px}details li{margin:4px 0}
+  .footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 20px;border-radius:8px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
+  .toast.show{opacity:1}
+  .ocr-bar{font-size:12px;color:var(--muted);margin-top:6px}
+  .ocr-bar b{color:var(--ok)}
+</style>
+</head>
+<body>
+<header>
+  <h1>一遍就好 · 生成文书</h1>
+  <a style="color:white;font-size:14px" href="/">通用填表</a>　<a style="color:white;font-size:14px" href="/signup">组队报名与成员库</a>
+  <p>粘贴文本 / 上传图片(OCR) / 上传Excel → 自动识别模板 → 一键生成 Word</p>
+</header>
+
+<div class="wrap">
+<div class="grid">
+
+  <!-- 左侧：输入 + 识别 -->
+  <div class="card">
+    <h2>① 输入数据</h2>
+    <button type="button" class="btn btn-primary" id="useRoster" style="margin-bottom:12px" hidden>使用本次成员开证明</button>
+    <div class="drop" id="drop">📎 点击或拖拽上传 <b>图片 / Excel</b>（图片自动 OCR 识别文字）</div>
+    <input type="file" id="file" accept="image/*,.xlsx,.xls,.csv,.txt" style="display:none">
+    <div class="hint" id="inputHint">每行一个：学号 姓名（10 位数字自动识别为学号），可从 Excel 复制两列粘贴。</div>
+    <textarea id="src" rows="12" placeholder="在这里粘贴文本，或上传图片/Excel…"></textarea>
+    <div class="ocr-bar" id="ocrBar"></div>
+    <button class="btn btn-primary btn-lg" onclick="doAnalyze()">🔍 自动识别模板</button>
+  </div>
+
+  <!-- 右侧：模板 + 字段 + 预览 -->
+  <div>
+    <div class="card">
+      <h2>② 模板与字段 <span id="autoTag" class="badge" style="display:none">已自动识别</span></h2>
+      <div class="tabs" id="tabs"></div>
+      <div id="fields"></div>
+      <div class="card" style="margin-top:14px;background:#f8fafc;border:none;padding:14px">
+        <label class="chk"><input type="checkbox" id="c_ref"> 生成独立裁判页（证书模板）</label>
+        <textarea id="t_ref" rows="2" placeholder="裁判名单（每行：学号 姓名），证书模板可选" style="margin-top:8px"></textarea>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:20px">
+      <div class="preview-head"><h2 style="margin:0">③ 预览</h2><span class="badge" id="badge">0 条记录</span></div>
+      <div class="tblwrap"><div class="empty" id="empty">输入数据并点「自动识别模板」后，这里会显示预览</div><table id="tbl" style="display:none"><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+      <div class="msg" id="msg"></div>
+      <button class="btn btn-primary btn-lg" onclick="generate()">📄 生成并下载 Word</button>
+      <details>
+        <summary>使用说明 / 常见问题</summary>
+        <ol>
+          <li>粘贴文本，或上传图片（本地 OCR 识别文字）、Excel（自动解析）。</li>
+          <li>点「自动识别模板」，系统按内容特征自动挑模板并抽取字段，也可手动切换模板。</li>
+          <li>左侧字段会自动从文本抽取、可手动改；证书类可勾选生成独立裁判页。</li>
+          <li>预览确认后点「生成并下载 Word」。</li>
+          <li>个人信息（手机号/身份证/邮箱）请勿填入。</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="footer">本地运行 · 数据不上传 · 图片走本地 OCR · 仅作重复性工作整理使用</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let TPLS = [];          // 模板元数据
+let curTpl = 'normal';  // 当前模板
+let curCfg = {};        // 当前字段值
+let curData = null;     // 当前结构化数据
+let lastText = '';
+let curSource = 'text';
+let ocrAvailable = false;
+
+function toast(t){const x=$('toast');x.textContent=t;x.classList.add('show');setTimeout(()=>x.classList.remove('show'),2000)}
+function esc(s){return String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+
+async function init(){
+  try{
+    const res=await fetch('/api/templates'); TPLS=await res.json();
+    renderTabs(); renderFields();
+    if(location.port==='8766'){
+      const bringPeople=()=>{
+        const members=JSON.parse(localStorage.getItem('recreat.members')||'[]');
+        const ids=JSON.parse(localStorage.getItem('recreat.selected')||'[]');
+        const people=ids.map(id=>members.find(person=>person.id===id)).filter(Boolean);
+        if(!people.length){toast('请先在组队报名中勾选成员');return}
+        $('src').value=people.map(person=>[person.name,person.sid].join(' ')).join('\n');
+        doAnalyze({source:'roster',people:people.map(person=>[person.name,person.sid])});
+      };
+      $('useRoster').hidden=false;
+      $('useRoster').onclick=bringPeople;
+      if(location.hash==='#roster')bringPeople();
+    }
+  }catch(e){console.error(e)}
+  $('src').oninput=()=>{
+    curData=null;lastText='';$('tbl').style.display='none';$('empty').style.display='';
+    $('badge').textContent='待识别';$('msg').textContent='';
+  };
+  // 拖拽上传
+  const drop=$('drop'), file=$('file');
+  drop.onclick=()=>file.click();
+  file.onchange=()=>{ if(file.files[0]) handleFile(file.files[0]); };
+  drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
+  drop.ondragleave=()=>drop.classList.remove('over');
+  drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');
+    const f=e.dataTransfer.files[0]; if(f)handleFile(f)};
+}
+function renderTabs(){
+  const box=$('tabs'); box.innerHTML='';
+  TPLS.forEach(t=>{
+    const d=document.createElement('div');
+    d.className='tab'+(t.id===curTpl?' active':'');
+    d.title=t.desc;
+    d.textContent=t.name;
+    d.onclick=()=>{curTpl=t.id; renderTabs(); renderFields(); reparse();};
+    box.appendChild(d);
+  });
+}
+function renderFields(){
+  const t=TPLS.find(x=>x.id===curTpl); if(!t)return;
+  const hint=$('inputHint'); hint.textContent=t.inputHint||'';
+  const box=$('fields'); box.innerHTML='';
+  (t.fields||[]).forEach(f=>{
+    const wrap=document.createElement('div'); wrap.className='field';
+    const label=document.createElement('label'); label.textContent=f.label; wrap.appendChild(label);
+    if(f.type==='textarea'){
+      const ta=document.createElement('textarea'); ta.rows=2; ta.id='cf_'+f.key;
+      ta.value=(curCfg[f.key]!=null?curCfg[f.key]:f.default)||'';
+      ta.oninput=()=>{curCfg[f.key]=ta.value};
+      wrap.appendChild(ta);
+    }else{
+      const inp=document.createElement('input'); inp.type='text'; inp.id='cf_'+f.key;
+      inp.value=(curCfg[f.key]!=null?curCfg[f.key]:f.default)||'';
+      inp.oninput=()=>{curCfg[f.key]=inp.value};
+      wrap.appendChild(inp);
+    }
+    box.appendChild(wrap);
+  });
+}
+function currentTpl(){ return TPLS.find(x=>x.id===curTpl); }
+
+function handleFile(f){
+  const isImg=f.type&&f.type.startsWith('image/');
+  const reader=new FileReader();
+  reader.onload=async e=>{
+    const b64=e.target.result.split(',')[1];
+    $('src').value='';$('src').oninput();
+    const msg=$('msg'); msg.className='msg'; msg.textContent=isImg?'🖼 正在本地 OCR 识别图片…':'📄 正在解析文件…';
+    await doAnalyze({source:isImg?'image':'file', raw:b64, mime:f.type||f.name});
+  };
+  if(isImg) reader.readAsDataURL(f); else reader.readAsDataURL(f);
+}
+async function doAnalyze(override){
+  const payload=override||{source:curSource, text:$('src').value};
+  try{
+    const res=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const r=await res.json();
+    if(!r.ok){const msg=$('msg');msg.className='msg err';msg.textContent='❌ '+r.error;return}
+    applyAnalyze(r);
+  }catch(e){const msg=$('msg');msg.className='msg err';msg.textContent='❌ 识别失败：'+e.message}
+}
+function applyAnalyze(r){
+  lastText=r.text||'';
+  ocrAvailable=r.ocrAvailable;
+  const bar=$('ocrBar');
+  if(r.ocrUsed) bar.innerHTML='✅ 已通过本地 OCR 识别图片文字，可在左侧校对。';
+  else if(r.excelUsed) bar.innerHTML='✅ 已解析 Excel。';
+  else bar.innerHTML='';
+  // 自动识别标记
+  const tag=$('autoTag'); tag.style.display=(r.score&&r.score>0)?'inline-block':'none';
+  curTpl=r.tpl; curCfg=r.cfg||{}; curData=r.parsed||null;
+  // 回填文本区（若非图片，展示识别出的原文）
+  if(!$('src').value) $('src').value=lastText;
+  renderTabs(); renderFields();
+  renderPreview(r.headers, r.rows);
+  const msg=$('msg');
+  msg.className='msg ok';
+  msg.textContent=`🔍 已自动识别为「${r.tplName}」${(r.score&&r.score>0)?`（置信度 ${r.score}）`:''}，共 ${r.count} 条记录。可手动切换模板并修改字段。`;
+}
+// 切换模板后按新模板重新解析当前文本
+async function reparse(){
+  if(!lastText && !$('src').value) return;
+  const payload={source:'text', text:$('src').value||lastText, forceTpl:curTpl};
+  try{
+    const res=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const r=await res.json();
+    if(!r.ok) return;
+    curCfg=r.cfg||{}; curData=r.parsed||null;
+    renderFields(); renderPreview(r.headers, r.rows);
+  }catch(e){}
+}
+function renderPreview(headers, rows){
+  $('badge').textContent=(rows?rows.length:0)+' 条记录';
+  if(!rows || !rows.length){$('tbl').style.display='none';$('empty').style.display='block';$('empty').textContent='没有识别到可用的数据行';return}
+  $('empty').style.display='none';$('tbl').style.display='table';
+  $('thead').innerHTML='<tr>'+headers.map(h=>`<th>${esc(h)}</th>`).join('')+'</tr>';
+  const w=Math.max(headers.length, ...rows.map(r=>r.length));
+  $('tbody').innerHTML=rows.map(r=>'<tr>'+Array.from({length:w},(_,i)=>`<td>${esc(r[i]||'')}</td>`).join('')+'</tr>').join('');
+}
+
+async function generate(){
+  const msg=$('msg'); msg.className='msg';
+  if(!curData && !lastText){msg.className='msg err';msg.textContent='请先输入数据并识别模板';return}
+  // 从预览表格重读当前字段值，并重新解析（保证字段修改生效）
+  const payload={tpl:curTpl, cfg:curCfg,
+    data:curData||{},
+    refs:parsePairs($('t_ref').value), addRef:$('c_ref').checked};
+  try{
+    const res=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e.error||('HTTP '+res.status))}
+    const blob=await res.blob();
+    const cd=res.headers.get('Content-Disposition')||'';
+    let name='证明.docx'; const m=cd.match(/filename\*=UTF-8''([^;]+)/);
+    if(m)name=decodeURIComponent(m[1]);
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    msg.className='msg ok';msg.textContent='✅ 生成成功，Word 已开始下载。';
+    toast('生成成功！');
+  }catch(e){msg.className='msg err';msg.textContent='❌ 生成失败：'+e.message}
+}
+// 与 server 端一致的裁判名单解析（供生成用）
+function parsePairs(text){
+  return (text||'').split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>{
+    const ids=l.match(/\d{10}/g)||[]; const sid=ids[0]||'';
+    const name=l.replace(/\d{10}/g,'').replace(/[\s,，、;；:：\-—]+/g,' ').trim();
+    return name?[name,sid]:null;
+  }).filter(Boolean);
+}
+
+init();
+</script>
+</body>
+</html>

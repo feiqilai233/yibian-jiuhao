@@ -1,0 +1,51 @@
+.intro,.sourceLine,.final{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.columns{grid-template-columns:1fr 1fr}
+.drop{min-height:180px;justify-content:center}
+.drop strong{word-break:break-all}
+.examples{margin:11px 0}
+#info textarea{flex:1;min-height:180px;resize:vertical;tab-size:8;font-size:14px;padding:12px 14px;white-space:pre;overflow:auto}
+#info textarea::placeholder{white-space:pre-wrap;line-height:1.85}
+#info.over{border-color:#8d86ef;background:#f0eeff}
+.sourceLine{margin:10px 0;min-height:28px;overflow-wrap:anywhere}
+.sourceLine .link,#clear{flex-shrink:0}
+#error:not(:empty){background:#fff0eb;color:#9b3838;margin-top:14px;padding:10px 14px;border-radius:9px;white-space:pre-line}
+#status:not(:empty){margin:14px 0 0;white-space:pre-line}
+#summary{font-size:14px}
+#mode{font-weight:500;color:var(--accent)}
+#review .labels,#review .entry{grid-template-columns:1fr .9fr 1.45fr 1.75fr}
+#filters button{white-space:nowrap;flex:none}
+#method{display:flex;align-items:center;gap:10px;color:var(--muted);margin-top:12px}
+#layout{width:auto;font-size:13px}
+#binding{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.entry b{font-weight:600}
+.entry small{display:block}
+.entry .flag{color:#995b10}
+.entry .ok{color:#197356}
+.entry .changed{color:var(--accent)}
+.entry.needs{background:#fffcf6}
+.entry input{font-size:14px}
+.entry select{text-overflow:ellipsis}
+.sheetTitle{background:#f5f7fb;margin-top:12px;padding:7px 14px;font-size:13px;font-weight:600;color:#434b78;border-radius:8px}
+.final{padding-top:20px;flex-wrap:wrap}
+.final label{display:flex;gap:9px;align-items:center;cursor:pointer;font-size:14px}
+.final input{margin:0;width:17px;height:17px;accent-color:var(--accent)}
+#pending[aria-pressed=true]{background:var(--soft);border-radius:5px;padding-inline:8px}
+#allClear{padding-top:16px}
+details{color:var(--muted);font-size:13px;margin:16px 4px}
+summary{cursor:pointer}
+details p{padding:8px 0 0}
+footer{padding-top:16px}
+@media(max-width:820px){
+  .columns{grid-template-columns:1fr}
+  .intro{align-items:flex-start;flex-direction:column;gap:4px}
+  .drop,#info textarea{min-height:158px}
+  .examples{gap:5px}
+}
+@media(max-width:600px){
+  nav{gap:11px;font-size:12px}.brand{font-size:15px}
+  #review .entry{grid-template-columns:1fr 1.1fr;padding:12px 5px}
+  .heading{flex-wrap:wrap}.final button{width:100%}
+  h1{font-size:21px}.examples,.examples button{font-size:12px}
+  #review .tools{gap:8px}
+  .entry input{font-size:13px}
+}

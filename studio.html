@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>一遍就好 · 通用填表</title>
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/studio.css">
+  <script defer src="/studio.js"></script>
+</head>
+<body>
+  <header>
+    <nav class="frame">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true">
+          <rect width="40" height="40" rx="12" fill="#5145cb"/>
+          <path d="M12 9h16v22H12z" fill="#c7c2fe" transform="rotate(-16 20 20)"/>
+          <rect x="13" y="8" width="17" height="23" rx="3" fill="white"/>
+          <path d="m16.5 20 3.5 3.5 6.5-7" fill="none" stroke="#5145cb" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>一遍就好
+      </a>
+      <a class="current" href="#start">通用填表</a>
+      <a href="/signup" target="_blank" rel="noopener">组队报名</a>
+      <a href="/generate" target="_blank" rel="noopener">生成文书 ↗</a>
+      <small class="local"><i></i>仅在本机处理</small>
+    </nav>
+  </header>
+  <main class="frame" id="start">
+    <div class="intro">
+      <div><h1>放入模板和资料，填好等你审核</h1>
+        <p>自动匹配字段和明细，保留原表格式。你可以逐项修改，再下载副本。</p>
+      </div>
+      <button class="link" id="clear">清空本次内容</button>
+    </div>
+    <div class="columns">
+      <section>
+        <div class="heading"><h2><span>1</span>放入空模板</h2><button id="remove" class="link" hidden>移除</button></div>
+        <input type="file" accept=".docx,.xlsx" id="file" hidden>
+        <button id="drop" class="drop zone">
+          <span class="files" aria-hidden="true"><b>W</b><b>X</b></span>
+          <strong id="fileName">拖入模板，或点击选择</strong>
+          <small id="fileHint">Word .docx / Excel .xlsx · 单个文件 ≤ 10 MB</small>
+        </button>
+        <div class="examples">先试一份<button class="link" id="meeting">会议通知 · Word</button><em></em><button class="link" id="stock">物资清单 · Excel</button></div>
+        <small>识别常见空白格、表头和下划线，也支持 {{自定义字段}}。</small>
+      </section>
+      <section id="info" class="zone">
+        <div class="heading"><h2><span>2</span>提供相关资料</h2>
+          <button id="import" class="link">＋ 添加资料文件</button>
+          <input type="file" id="sources" accept=".docx,.xlsx,.csv,.txt,.png,.jpg,.jpeg" multiple hidden>
+        </div>
+        <textarea id="text" aria-label="相关资料" spellcheck="false" autocomplete="off" maxlength="80000" placeholder="拖入资料文件，或直接粘贴文字、带表头的表格。例如：&#10;&#10;会议主题：项目复盘&#10;时间：12 月 18 日 14:00&#10;地点：三楼会议室"></textarea>
+        <div class="sourceLine"><small id="sourceName">支持 Word、Excel、CSV、TXT 和图片（本机 OCR）</small><button id="removeText" class="link" hidden>清空资料</button></div>
+        <small>一行一项“字段：内容”。明细首行放表头，不同资料间空一行。</small>
+      </section>
+    </div>
+    <p role="status" id="status"></p>
+    <p role="alert" id="error"></p>
+    <section id="review">
+      <div class="heading"><h2><span>3</span>审核结果 <small id="mode"></small></h2>
+        <div class="tools" id="filters" hidden>
+          <button id="pending" class="link" aria-pressed="false">只看待核对</button>
+          <button id="reset" class="link">恢复自动填写</button>
+        </div>
+      </div>
+      <p id="summary" aria-live="polite">模板和资料都可以先放。两者齐备后，会在这里列出填写建议和资料来源。</p>
+      <label id="method" hidden>生成方式
+        <select id="layout"><option value="list">合填一张明细表</option><option value="batch">每条资料生成一份</option></select>
+      </label>
+      <p id="warnings"></p>
+      <div id="preview" hidden>
+        <div id="binding" hidden>
+          <small id="bindingHint"></small>
+          <button class="link" id="saveRules" hidden>记住字段对应</button>
+          <button class="link" id="forget" hidden>清除已记对应</button>
+        </div>
+        <div class="labels"><b>原表位置</b><b>模板字段</b><b>资料来源</b><b>拟写入内容 · 可改</b></div>
+        <div id="rows"></div>
+        <p id="allClear" hidden>没有待核对的空项或冲突。请查看全部内容后确认。</p>
+        <div class="final">
+          <label><input type="checkbox" id="approved">我已核对本次内容，未填项保留原样</label>
+          <button class="primary" id="download" disabled>下载已填副本 ↓</button>
+        </div>
+      </div>
+      <p role="status" id="result"></p>
+    </section>
+    <details>
+      <summary>怎样让自动填写更准确？</summary>
+      <p>普通表单：左侧放有“字段＋右侧空格”“字段：____”或双花括号标记的原件。右侧放带字段名的文字或已填写资料。文件中的文字提取后可直接修改，位置按右侧文本行号标注。</p>
+      <p>多行资料：首行用字段名，后面每行一条。模板有连续的明细表头时，按顺序填进同一份表；没有明细表头时，每条资料生成一份，最多 30 份，打包为 ZIP。不同值有冲突时请手动指定。修改原始资料或换模板后会重新匹配，清除审核区的修改。</p>
+      <p>在“资料来源”中选列，可为同名空项匹配整列。点“记住字段对应”后，下次导入同一份模板会尝试复用对应关系。仅将字段名对应关系保存在本机浏览器，不保存填写值；同名冲突仍需审核。</p>
+      <p>没有识别出的位置，可在空白副本中加上 {{字段名称}}。扫描版、嵌套表、文本框、页眉页脚暂不支持作为模板。导出后请检查排版、数字、分页和签字处。本页不使用组队成员库，不自动提交。</p>
+    </details>
+  </main>
+  <footer>一遍就好　·　0.4　 /　通用填表　·　原件不变，审核后再导出</footer>
+</body>
+</html>

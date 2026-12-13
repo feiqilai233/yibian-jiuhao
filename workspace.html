@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>一遍就好 · 组队报名</title>
+  <link rel="stylesheet" href="/app.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header>
+    <nav class="frame">
+      <a class="brand" href="/" aria-label="一遍就好首页">
+        <svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true">
+          <rect width="40" height="40" rx="12" fill="#5145cb"/>
+          <path d="M12 9h16v22H12z" fill="#c7c2fe" transform="rotate(-16 20 20)"/>
+          <rect x="13" y="8" width="17" height="23" rx="3" fill="white"/>
+          <path d="m16.5 20 3.5 3.5 6.5-7" fill="none" stroke="#5145cb" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>一遍就好
+      </a>
+      <a href="/">通用填表</a>
+      <a class="current" href="#start">组队报名</a>
+      <a href="#people">成员库</a>
+      <a href="/generate" target="_blank" rel="noopener">生成文书 ↗</a>
+      <small class="local"><i></i>仅在本机运行</small>
+    </nav>
+  </header>
+  <main class="frame" id="start">
+    <div class="intro">
+      <h1>资料录一遍，报名表自动填</h1>
+      <p>拖入主办方的 Word 或 Excel 空表，选好队员，核对后下载已填副本。</p>
+    </div>
+    <div class="columns">
+      <section>
+        <div class="heading"><h2><span>1</span>导入原表</h2><button id="removeFile" class="link" hidden>移除模板</button></div>
+        <input type="file" id="file" accept=".docx,.xlsx" hidden>
+        <button id="drop" class="drop">
+          <span class="files" aria-hidden="true"><b>W</b><b>X</b></span>
+          <strong id="fileName">拖入报名表，或点击选择文件</strong>
+          <small id="fileHint">Word .docx / Excel .xlsx · 不超过 10 MB</small>
+        </button>
+        <div class="examples">没有模板？<button class="link" id="word">试填 Word</button><em></em><button class="link" id="excel">试填 Excel</button></div>
+        <p id="status" role="status"></p>
+        <div class="meta">
+          <label>队伍名称<input id="team" maxlength="120" placeholder="如：拾光队"></label>
+          <label>指导老师<input id="teacher" maxlength="120" placeholder="原表需要时填写"></label>
+          <label>比赛名称<input id="event" maxlength="200" placeholder="原表需要时填写"></label>
+        </div>
+      </section>
+      <section id="people">
+        <div class="heading">
+          <h2><span>2</span>本次成员 <small id="count"></small></h2>
+          <button class="link" id="selectAll">全选</button>
+        </div>
+        <div id="rosterTools" class="tools">
+          <button class="primary" id="newMember">＋ 添加成员</button>
+          <button id="paste">粘贴名单</button>
+        </div>
+        <div id="demoBar" hidden>虚构资料，仅供试填。<button class="link" id="stopDemo">换用我的成员</button></div>
+        <div id="roster"></div>
+        <div id="empty">
+          <svg width="68" height="54" viewBox="0 0 68 54" fill="none" stroke="#736ac9" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="33" cy="27" r="26" fill="#f3f2ff" stroke="none"/>
+            <circle cx="29" cy="21" r="7"/><path d="M16 40c0-14 26-14 26 0M41 16a6 6 0 0 1 0 11m3 4q8 1 8 8"/>
+          </svg>
+          <strong>先把常用队友存进来</strong>
+          <p>也可以从 Excel 复制多行，一次导入。</p>
+        </div>
+        <div class="footnote">
+          <p id="orderHint">勾选顺序就是填表顺序，第一位为队长。</p>
+          <a id="proof" href="/generate#roster" target="_blank" rel="noopener" hidden>用本次名单开证明 ↗</a>
+          <small>资料存在当前浏览器，未加密。请勿在公用电脑保存。</small>
+        </div>
+      </section>
+    </div>
+    <section id="review">
+      <div class="heading">
+        <h2><span>3</span>核对并导出</h2>
+        <button class="primary" id="download" disabled>下载已填副本 ↓</button>
+      </div>
+      <p id="summary" aria-live="polite">导入空表后，这里会列出识别到的位置和建议填入的内容。</p>
+      <p id="warnings" role="alert"></p>
+      <div id="preview" hidden>
+        <div class="labels"><b>原表位置</b><b>原表字段</b><b>资料来源</b><b>写入内容 · 可修改</b></div>
+        <div id="rows"></div>
+        <div class="bottom"><button id="reset" class="link">恢复自动填写</button><small>留空不写入。请打开副本检查排版、打印范围和未识别的项目。</small></div>
+      </div>
+      <p id="result" role="status"></p>
+    </section>
+  </main>
+  <footer>一遍就好　·　0.4　 /　 Word 与 Excel 原表回填　·　不代签，不自动提交</footer>
+  <dialog id="editor">
+    <form id="memberForm" autocomplete="off">
+      <div class="heading"><h2 id="dialogTitle">添加成员</h2><button class="link" type="button" data-close aria-label="关闭">✕</button></div>
+      <div id="inputs" class="meta"></div>
+      <small>学号按文本保存，前导零不会丢失。联系方式选填。</small>
+      <p role="alert" id="editError"></p>
+      <div class="actions"><button id="deleteMember" type="button" class="link danger">删除成员</button><button type="button" data-close>取消</button><button class="primary">保存并选用</button></div>
+    </form>
+  </dialog>
+  <dialog id="batch">
+    <form id="batchForm">
+      <div class="heading"><h2>粘贴名单</h2><button class="link" type="button" data-close aria-label="关闭">✕</button></div>
+      <p>每人一行，按姓名、学号、班级、手机、邮箱排列。可只填前两列，或直接从 Excel 连同表头复制。</p>
+      <textarea id="pasted" rows="7" aria-label="名单" required placeholder="示例甲 0000000001 一班&#10;示例乙 0000000002 二班"></textarea>
+      <small>支持制表符、逗号和空格分隔；学号在姓名前也可以。重复学号不会覆盖。</small>
+      <p role="alert" id="batchError"></p>
+      <div class="actions"><button type="button" data-close>取消</button><button class="primary">存入并选用</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
